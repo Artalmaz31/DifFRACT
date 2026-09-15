@@ -1,7 +1,7 @@
 # DifFRACT: Diffusion Feature Reconstruction and Attribution for Circuit Tracing
 
-<a href="https://arxiv.org/abs/2606.15796"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b.svg" height=22.5></a>
-<a href="https://huggingface.co/Artalmaz31/DifFRACT"><img src="https://img.shields.io/badge/🤗-Weights-yellow" height=22.5></a>
+<a href="https://arxiv.org/pdf/2606.15796"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b.svg" height=22.5></a>
+<a href="https://huggingface.co/Artalmaz31/DifFRACT"><img src="https://img.shields.io/badge/HuggingFace-Weights-yellow?logo=huggingface" height=22.5></a>
 <a href="https://colab.research.google.com/github/Artalmaz31/DifFRACT/blob/main/walkthrough.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" height=22.5></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" height=22.5></a>
 
@@ -10,19 +10,17 @@
 </p>
 
 This is the code accompanying the paper *DifFRACT: Diffusion Feature Reconstruction and Attribution
-for Circuit Tracing* ([PDF](https://arxiv.org/abs/2606.15796)). It targets a multimodal diffusion transformer (MM-DiT) with two
-residual streams — an **image** stream and a **text** stream — so every transcoder, feature and
-graph node is tagged with the stream it belongs to.
+for Circuit Tracing* ([arXiv:2606.15796](https://arxiv.org/abs/2606.15796)).
 
-This repository contains tools for understanding what happens inside
-[FLUX.1[schnell]](https://huggingface.co/black-forest-labs/FLUX.1-schnell) — the backbone
-used throughout the paper — and, with the same machinery, inside FLUX.1[dev],
-StableDiffusion 3 Medium and StableDiffusion 3.5 Medium. A transcoder decomposes
-an MLP sublayer into a sparse linear combination of interpretable features; conditioning it on
-the denoising timestep lets a single transcoder track how a feature's behaviour changes across
-the diffusion trajectory. By substituting transcoders into a frozen **Local Replacement Model**,
-we can extract fine-grained **attribution graphs** — the circuits of features that produce a
-given behaviour — and intervene on them.
+This repository contains tools for understanding what happens inside multimodal diffusion transformers (MM-DiT)
+such as [FLUX.1 [schnell]](https://huggingface.co/black-forest-labs/FLUX.1-schnell),
+[FLUX.1 [dev]](https://huggingface.co/black-forest-labs/FLUX.1-dev) and
+[Stable Diffusion 3.5 Medium](https://huggingface.co/stabilityai/stable-diffusion-3.5-medium).
+A transcoder decomposes an MLP sublayer into a sparse linear combination of interpretable features;
+conditioning it on the denoising timestep lets a single transcoder track how a feature's behavior
+changes across the diffusion trajectory. By substituting transcoders into a frozen
+**Local Replacement Model**, we can extract fine-grained **attribution graphs** (the circuits of
+features that produce a given behavior) and intervene on them.
 
 <p align="center">
   <img src="assets/method.png" width="90%" alt="Attribution-graph construction: initialization, iterative expansion, compaction, aggregation"/>
@@ -42,25 +40,25 @@ given behaviour — and intervene on them.
    checkpoints:
 
    ```bash
-   huggingface-cli login
-   huggingface-cli download Artalmaz31/DifFRACT --repo-type model --local-dir weights
+   hf auth login
+   hf download Artalmaz31/DifFRACT --repo-type model --local-dir weights
    export TRANSCODERS_DIR=weights/flux-schnell-transcoders
    ```
 
-   The release holds one folder per backbone: `flux-schnell-transcoders/` (image and text
-   streams for layers 0–15 and 18, used by the walkthrough and case studies),
-   `flux-dev-transcoders/` and `sd3-5-medium-transcoders/` (both streams, layers 0–15), plus the
-   6 SAE baselines in `flux-schnell-saes/` (layers 6/12/18) for the sparsity–faithfulness
+   The release holds one folder of transcoders per backbone: `flux-schnell-transcoders/` (image
+   and text streams for layers 0-15 and 18, used by the walkthrough and case studies),
+   `flux-dev-transcoders/` and `sd3-5-medium-transcoders/` (both streams, layers 0-15), plus the
+   6 SAE baselines in `flux-schnell-saes/` (layers 6/12/18) for the sparsity-faithfulness
    comparison.
-   
-   Use `huggingface-cli download Artalmaz31/DifFRACT --include "flux-schnell-transcoders/*"`
+
+   Use `hf download Artalmaz31/DifFRACT --include "flux-schnell-transcoders/*" --local-dir weights`
    to fetch a single folder.
 
-3. Work through [`walkthrough.ipynb`](walkthrough.ipynb): it loads FLUX.1[schnell], builds the Local
+3. Work through [`walkthrough.ipynb`](walkthrough.ipynb): it loads FLUX.1 [schnell], builds the Local
    Replacement Model, traces and prunes a circuit for one feature, renders the interactive
    attribution graph, and runs a circuit-guided intervention end to end.
 
-To train the timestep-conditioned transcoders yourself (MLP **input → output** reconstruction), run:
+To train the timestep-conditioned transcoders yourself, run:
 
 ```bash
 python train_transcoder.py --layers $(seq 0 15) --save-dir ./output
@@ -88,8 +86,8 @@ python train_transcoder.py --layers $(seq 0 15) --save-dir ./output \
 |---|---|---|---|
 | `flux-schnell` *(default)* | FLUX.1-schnell | 3072 | 19 |
 | `flux-dev` | FLUX.1-dev | 3072 | 19 |
-| `sd3-medium` | StableDiffusion 3 Medium | 1536 | 24 |
-| `sd3.5-medium` | StableDiffusion 3.5 Medium | 1536 | 24 |
+| `sd3-medium` | Stable Diffusion 3 Medium | 1536 | 24 |
+| `sd3.5-medium` | Stable Diffusion 3.5 Medium | 1536 | 24 |
 
 ```bash
 python train_transcoder.py --model sd3-medium --layers 6 12 18 --save-dir ./output_sd3
@@ -116,8 +114,8 @@ pipeline.load_transcoders()
 
 ### SAEs
 
-To train the SAE baseline (identical architecture, but autoencodes the MLP **output → output**, so
-its reconstruction error is comparable to a transcoder's), run:
+To train the SAE baseline (identical architecture, but reconstructs the MLP output from itself
+rather than from the MLP input, so its reconstruction error is comparable to a transcoder's), run:
 
 ```bash
 python train_sae.py --layers 6 12 18 --save-dir ./output_sae
@@ -130,16 +128,16 @@ It takes the same flags and writes `{save-dir}/best/sae_{stream}_{layer}.pt`.
 Each notebook reproduces one steering experiment from the paper:
 
 * [`case_study_color_prior.ipynb`](case_study_color_prior.ipynb): mitigating semantic color
-  priors — suppressing only the image-stream color feature versus also suppressing its
+  priors by suppressing only the image-stream color feature versus also suppressing its
   associative text-stream context sources (which only the graph exposes).
 * [`case_study_concept_context.ipynb`](case_study_concept_context.ipynb): concept versus context
-  steering — features that fire on the concept tokens themselves versus features that fire on
-  semantically related context, with matched feature counts for a fair comparison.
-* [`case_study_suppressor.ipynb`](case_study_suppressor.ipynb): suppressor features — a
+  steering, comparing features that fire on the concept tokens themselves against features that
+  fire on semantically related context, at matched feature counts for a fair comparison.
+* [`case_study_suppressor.ipynb`](case_study_suppressor.ipynb): suppressor features, a
   text-stream feature that suppresses a competing concept in the target's circuit.
 * [`case_study_temporal.ipynb`](case_study_temporal.ipynb): the temporal evolution of an
-  attribution graph — how the image- and text-stream attribution shares shift across the four
-  denoising steps, with interactive per-step graphs and a causal stepwise-suppression check.
+  attribution graph, showing how the image- and text-stream attribution shares shift across the
+  four denoising steps, with interactive per-step graphs and a causal stepwise-suppression check.
 
 
 ## Citation
@@ -148,12 +146,12 @@ If our work assists your research, feel free to give us a star and cite us using
 
 ```bibtex
 @misc{mazur2026diffractdiffusionfeaturereconstruction,
-      title={DifFRACT: Diffusion Feature Reconstruction and Attribution for Circuit Tracing}, 
+      title={DifFRACT: Diffusion Feature Reconstruction and Attribution for Circuit Tracing},
       author={Artyom Mazur and Nina Konovalova and Aibek Alanov},
       year={2026},
       eprint={2606.15796},
       archivePrefix={arXiv},
       primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2606.15796}, 
+      url={https://arxiv.org/abs/2606.15796},
 }
 ```

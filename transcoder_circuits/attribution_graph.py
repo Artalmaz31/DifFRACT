@@ -25,6 +25,8 @@ class NodeId:
         base = f"{self.node_type.value}_L{self.layer}_{self.stream}_p{self.position}"
         if self.feat_idx >= 0:
             base += f"_f{self.feat_idx}"
+        elif self.feat_idx == -2:
+            base += "_trunc"
         return base
 
     def __hash__(self):
@@ -150,6 +152,8 @@ class AggNodeId:
         base = f"{self.node_type.value}_L{self.layer}_{self.stream}"
         if self.feat_idx >= 0:
             base += f"_f{self.feat_idx}"
+        elif self.feat_idx == -2:
+            base += "_trunc"
         return base
 
     def __hash__(self):

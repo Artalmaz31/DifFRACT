@@ -363,20 +363,17 @@ def print_graph_stats(graph_data: dict, idx: int = 0) -> None:
             feat_txt += a
     total = feat_img + feat_txt + err + inp
 
-    # Fraction of feature->feature edges that cross between streams
-    total_feat_edges = cross_modal = 0
+    # Fraction of edges that cross between streams
+    total_feat_edges = sum(1 for s, _, _ in edges if nodes_by_id.get(s, {}).get("type") == "feature")
+    counted = cross_modal = 0
     for s, t, _ in edges:
         sn, tn = nodes_by_id.get(s, {}), nodes_by_id.get(t, {})
-        if sn.get("type") != "feature":
-            continue
-        if tn.get("type") != "feature" and t != target_id:
-            continue
         s_stream = sn.get("stream", "")
         t_stream = target.get("stream", "") if t == target_id else tn.get("stream", "")
         if s_stream and t_stream:
-            total_feat_edges += 1
+            counted += 1
             cross_modal += int(s_stream != t_stream)
-    cross_frac = cross_modal / max(total_feat_edges, 1)
+    cross_frac = cross_modal / max(counted, 1)
 
     # Conservation: attributions to target should reconstruct h_pre - bias
     attr_sum = stats.get("attribution_sum")

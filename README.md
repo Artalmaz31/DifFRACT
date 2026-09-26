@@ -125,11 +125,14 @@ It takes the same flags and writes `{save-dir}/best/sae_{stream}_{layer}.pt`.
 
 ## Examples
 
-Each notebook reproduces one steering experiment from the paper:
+Each notebook walks through experiments of the paper on a few examples; the rates reported in the
+paper come from larger prompt grids labeled blind:
 
 * [`case_study_color_prior.ipynb`](case_study_color_prior.ipynb): mitigating semantic color
-  priors by suppressing only the image-stream color feature versus also suppressing its
-  associative text-stream context sources (which only the graph exposes).
+  priors by suppressing only the image-stream color feature versus also suppressing associative
+  text-stream sources read off its attribution graph, then a matched-budget comparison of those
+  sources against three activation-only selection rules (by activation, by contrast, by
+  co-activation) on the paper's eight prompts.
 * [`case_study_concept_context.ipynb`](case_study_concept_context.ipynb): concept versus context
   steering, comparing features that fire on the concept tokens themselves against features that
   fire on semantically related context, at matched feature counts for a fair comparison.
@@ -139,6 +142,8 @@ Each notebook reproduces one steering experiment from the paper:
   attribution graph, showing how the image- and text-stream attribution shares shift across the
   four denoising steps, with interactive per-step graphs and a causal stepwise-suppression check.
 
+The exact feature sets of every case study are in
+[`features.py`](features.py).
 
 ## Citation
 

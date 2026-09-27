@@ -324,6 +324,32 @@ def build_interactive_graph(
     return output_file
 
 
+def show_interactive_graph(html_file: str, height: int = 840) -> None:
+    """Display a graph saved by build_interactive_graph inline in a notebook."""
+    import html
+    from IPython.display import HTML, display
+
+    with open(html_file, "r", encoding="utf-8") as f:
+        page = f.read()
+    fill = (
+        "<style>html, body { margin: 0; height: 100%; overflow: hidden; } .card { height: 100%; border: none; }"
+        " #mynetwork { height: 100% !important; box-sizing: border-box; }</style>"
+    )
+    page = page.replace("</head>", fill + "</head>", 1) if "</head>" in page else fill + page
+    fit = (
+        '<script>window.addEventListener("load", function () { setTimeout(function () {'
+        ' if (typeof network !== "undefined" && network) { network.redraw(); network.fit(); } }, 300); });'
+        "</script>"
+    )
+    page = page.replace("</body>", fit + "</body>", 1) if "</body>" in page else page + fit
+    display(
+        HTML(
+            f'<div><iframe srcdoc="{html.escape(page, quote=True)}" '
+            f'style="width: 100%; height: {height}px; border: none;"></iframe></div>'
+        )
+    )
+
+
 def print_graph_stats(graph_data: dict, idx: int = 0) -> None:
     """Print node/edge counts, direct-attribution split, and conservation error."""
     nodes_by_id = graph_data["nodes_by_id"]

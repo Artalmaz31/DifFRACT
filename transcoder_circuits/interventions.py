@@ -1,4 +1,6 @@
 import os
+import re
+import textwrap
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple, Optional, Any, Set
 import torch
@@ -9,10 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 from diffusers.models.embeddings import get_timestep_embedding
 from IPython.display import display
 import logging
-import matplotlib
 from .backends import Backend, get_backend
 
-matplotlib.use("Agg")
 logging.getLogger("diffusers").setLevel(logging.ERROR)
 
 
@@ -444,6 +444,37 @@ class InterventionRunner:
             "intervention": intervention,
         }
 
+    def generate(
+        self,
+        prompt: str,
+        seed: int,
+        interventions: Optional[List[FeatureIntervention]] = None,
+        stream_interventions: Optional[List[StreamIntervention]] = None,
+    ) -> Image.Image:
+        if not interventions and not stream_interventions:
+            return self._generate(prompt, seed)
+        return self._generate_with_intervention(
+            prompt, seed, list(interventions or []), list(stream_interventions or [])
+        )
+
+    def run_conditions(
+        self,
+        prompt: str,
+        conditions: Dict[str, List[FeatureIntervention]],
+        seeds: List[int],
+        output_dir: Optional[str] = None,
+    ) -> Dict[str, List[Image.Image]]:
+        rows = {"baseline": [self.generate(prompt, seed) for seed in seeds]}
+        for name, interventions in conditions.items():
+            rows[name] = [self.generate(prompt, seed, interventions) for seed in seeds]
+        if output_dir is not None:
+            for name, images in rows.items():
+                folder = os.path.join(output_dir, re.sub(r"[^\w.+-]+", "_", name).strip("_"))
+                os.makedirs(folder, exist_ok=True)
+                for seed, image in zip(seeds, images):
+                    image.save(os.path.join(folder, f"seed_{seed}.png"))
+        return rows
+
     def run_batch(self, config: InterventionConfig) -> List[Dict[str, Any]]:
         results = []
         for i, seed in enumerate(config.seeds):
@@ -613,6 +644,52 @@ class InterventionRunner:
                 )
 
         return results
+
+
+def plot_image_grid(
+    rows: Dict[str, List[Image.Image]],
+    col_labels: Optional[List[str]] = None,
+    title: Optional[str] = None,
+    max_cols: int = 5,
+    cell: float = 2.0,
+) -> None:
+    import matplotlib.pyplot as plt
+
+    names = list(rows)
+    total = max(len(images) for images in rows.values())
+    n_cols = min(max_cols, total)
+    n_blocks = -(-total // n_cols)
+    fig, axes = plt.subplots(
+        n_blocks * len(names),
+        n_cols,
+        squeeze=False,
+        layout="constrained",
+        figsize=(cell * n_cols + 1.8, cell * n_blocks * len(names) + 0.3 * n_blocks + (0.4 if title else 0)),
+    )
+    for b in range(n_blocks):
+        for i, name in enumerate(names):
+            r = b * len(names) + i
+            for c in range(n_cols):
+                j = b * n_cols + c
+                ax = axes[r, c]
+                ax.set_xticks([])
+                ax.set_yticks([])
+                for spine in ax.spines.values():
+                    spine.set_visible(False)
+                if j < len(rows[name]):
+                    ax.imshow(rows[name][j])
+                if i == 0 and col_labels is not None and j < len(col_labels):
+                    ax.set_title(col_labels[j], fontsize=10)
+            axes[r, 0].set_ylabel(
+                textwrap.fill(name, 18, break_on_hyphens=False),
+                rotation=0,
+                ha="right",
+                va="center",
+                fontsize=10,
+            )
+    if title:
+        fig.suptitle(title, fontsize=12)
+    plt.show()
 
 
 def _get_font(size=16):

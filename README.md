@@ -1,6 +1,7 @@
 # DifFRACT: Diffusion Feature Reconstruction and Attribution for Circuit Tracing
 
 <a href="https://arxiv.org/pdf/2606.15796"><img src="https://img.shields.io/badge/Paper-PDF-b31b1b.svg" height=22.5></a>
+<a href="https://artalmaz31.github.io/DifFRACT/"><img src="https://img.shields.io/badge/Project-Page-blue" height=22.5></a>
 <a href="https://huggingface.co/Artalmaz31/DifFRACT"><img src="https://img.shields.io/badge/HuggingFace-Weights-yellow?logo=huggingface" height=22.5></a>
 <a href="https://colab.research.google.com/github/Artalmaz31/DifFRACT/blob/main/walkthrough.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" height=22.5></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" height=22.5></a>
@@ -11,6 +12,8 @@
 
 This is the code accompanying the paper *DifFRACT: Diffusion Feature Reconstruction and Attribution
 for Circuit Tracing* ([arXiv:2606.15796](https://arxiv.org/abs/2606.15796)).
+The [project page](https://artalmaz31.github.io/DifFRACT/) presents its case studies with their
+attribution graphs, which can be explored in the browser.
 
 This repository contains tools for understanding what happens inside multimodal diffusion transformers (MM-DiT)
 such as [FLUX.1 [schnell]](https://huggingface.co/black-forest-labs/FLUX.1-schnell),
